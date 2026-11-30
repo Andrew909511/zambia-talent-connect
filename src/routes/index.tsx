@@ -203,6 +203,7 @@ function Index() {
         </div>
       </header>
 
+      {currentView === "home" && <><ProfessionsList /><PlacesList /></>}
       {currentView === "home" && <ZamworkHome go={go} search={searchQuery} setSearch={setSearchQuery} location={selectedLocation} setLocation={setSelectedLocation} />}
 
       {currentView === "jobs" && (

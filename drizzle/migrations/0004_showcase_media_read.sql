@@ -1,0 +1,1 @@
+CREATE POLICY "Anyone can view showcase media" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'showcase');

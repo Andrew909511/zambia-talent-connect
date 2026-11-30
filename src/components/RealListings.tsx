@@ -8,7 +8,14 @@ import { matches } from "@/lib/zambia";
 
 type Filters = { search: string; location: string };
 
-export function RealJobs({ filters }: { filters: Filters }) {
+/** Lets one box hold "Electrician in Lusaka" when the location box is empty. */
+export function splitQuery(f: Filters): Filters {
+  const m = !f.location.trim() && f.search.match(/^(.*\S)\s+in\s+(\S.*)$/i);
+  return m ? { search: m[1]!, location: m[2]! } : f;
+}
+
+export function RealJobs({ filters: raw }: { filters: Filters }) {
+  const filters = splitQuery(raw);
   const jobs = usePublicJobs();
   const [open, setOpen] = useState<NonNullable<typeof jobs.data>[number] | null>(null);
   const list = (jobs.data ?? []).filter((j) =>
@@ -88,7 +95,8 @@ function ApplyModal({ job, onClose }: { job: { id: string; title: string; employ
   );
 }
 
-export function RealWorkers({ filters }: { filters: Filters }) {
+export function RealWorkers({ filters: raw }: { filters: Filters }) {
+  const filters = splitQuery(raw);
   const workers = usePublicWorkers();
 
   if (!workers.data?.length) return null;
@@ -115,6 +123,7 @@ export function RealWorkers({ filters }: { filters: Filters }) {
                 {w.skills?.[0] && <p className="text-base text-primary font-medium truncate">{w.skills[0]}</p>}
                 {(w.town || w.location) && <p className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5 truncate"><MapPin className="w-4 h-4 shrink-0" /><span className="truncate">{w.town || w.location}</span></p>}
                 {w.experience && <p className="text-sm text-muted-foreground mt-0.5 truncate">{w.experience} experience</p>}
+                {w.about && <p className="text-sm mt-1 line-clamp-2">"{w.about}"</p>}
               </div>
             </div>
             <span className="mt-3 block text-center w-full py-3 bg-primary text-primary-foreground rounded-lg font-semibold">View Profile</span>

@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { JOB_TYPES, inputCls, useAccount, type Role } from "@/lib/zamwork";
 import { ALL_PLACES, formatLocation, PROFESSIONS, resolvePlace, type Place } from "@/lib/zambia";
 import { LocationPicker, SkillsInput } from "@/components/ProfileFields";
+import { ShowcaseEditor } from "@/components/Showcase";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -77,7 +78,10 @@ function Dashboard() {
                   {editing ? <ProfileEditor userId={user.id} profile={account.data!.profile!} role="employer" onDone={() => setEditing(false)} /> : <button onClick={() => setEditing(true)} className="mt-8 w-full max-w-md py-3 border border-border rounded-xl font-semibold">Edit my details</button>}
                 </>
               ) : editing ? (
-                <ProfileEditor userId={user.id} profile={account.data!.profile!} role="worker" onDone={() => setEditing(false)} />
+                <div className="max-w-md space-y-6">
+                  <ProfileEditor userId={user.id} profile={account.data!.profile!} role="worker" onDone={() => setEditing(false)} />
+                  <ShowcaseEditor userId={user.id} />
+                </div>
               ) : (
                 <div className="max-w-md space-y-6">
                   <section className="bg-card border border-border rounded-xl p-4 space-y-3">
@@ -85,6 +89,7 @@ function Dashboard() {
                     <Link to="/worker/$workerId" params={{ workerId: user.id }} className="block text-center w-full py-4 bg-primary text-primary-foreground rounded-xl text-lg font-bold">View Profile</Link>
                     <button onClick={() => setEditing(true)} className="w-full py-4 border-2 border-primary text-primary rounded-xl text-lg font-bold">Edit Profile</button>
                   </section>
+                  <ShowcaseEditor userId={user.id} />
                   <section className="bg-card border border-border rounded-xl p-4">
                     <h2 className="text-lg font-bold mb-3">Find Jobs</h2>
                     <Link to="/" search={{ view: "jobs" }} className="block text-center w-full py-4 bg-brand-gold text-brand-ink rounded-xl text-lg font-bold">Find Jobs</Link>
@@ -186,9 +191,9 @@ function ProfileEditor({ userId, profile, role, onDone }: { userId: string; prof
       <label className="block"><span className={labelCls}>Phone number</span><input className={inputCls} value={form.phone} type="tel" onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
       <div><span className={labelCls}>Location</span><LocationPicker value={form} onChange={(pl: Place) => setForm({ ...form, ...pl })} /></div>
       {role === "worker" && <>
-        <div><span className={labelCls}>What I do</span><p className="text-sm text-muted-foreground mb-1">The first one is shown as your profession. Add skills and services too.</p><SkillsInput value={form.skills} onChange={(skills) => setForm({ ...form, skills })} /></div>
-        <label className="block"><span className={labelCls}>Years of experience</span><input className={inputCls} maxLength={60} placeholder="e.g. 5 years" value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} /></label>
-        <label className="block"><span className={labelCls}>About you</span><textarea className={inputCls} rows={4} maxLength={1500} value={form.about} onChange={(e) => setForm({ ...form, about: e.target.value })} /></label>
+        <div><span className={labelCls}>My Skills</span><p className="text-sm text-muted-foreground mb-1">The first one is shown as your profession. Add skills and services too.</p><SkillsInput value={form.skills} onChange={(skills) => setForm({ ...form, skills })} /></div>
+        <label className="block"><span className={labelCls}>My Experience</span><input className={inputCls} maxLength={60} placeholder="e.g. 5 years" value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} /></label>
+        <label className="block"><span className={labelCls}>About Me</span><textarea className={inputCls} rows={4} maxLength={1500} value={form.about} onChange={(e) => setForm({ ...form, about: e.target.value })} /></label>
         <p className="text-sm text-muted-foreground">Signed-in visitors can call or WhatsApp you from your profile.</p>
       </>}
       {msg && <p className="text-sm text-destructive">{msg}</p>}

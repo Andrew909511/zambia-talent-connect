@@ -163,6 +163,33 @@ export type Database = {
         }
         Relationships: []
       }
+      work_showcase: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          media_type: string
+          media_url: string
+          worker_id: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          media_type?: string
+          media_url?: string
+          worker_id?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          media_type?: string
+          media_url?: string
+          worker_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

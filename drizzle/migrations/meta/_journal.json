@@ -22,6 +22,20 @@
       "when": 1793991808439,
       "tag": "0002_simple_worker_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796046144391,
+      "tag": "0003_work_showcase",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796046152629,
+      "tag": "0004_showcase_media_read",
+      "breakpoints": true
     }
   ]
 }

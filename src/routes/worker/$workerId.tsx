@@ -3,6 +3,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, MapPin, Phone, MessageCircle, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession, workersQueryOptions } from "@/lib/zamwork";
+import { ShowcaseGallery } from "@/components/Showcase";
 
 export const Route = createFileRoute("/worker/$workerId")({
   loader: ({ context }) => context.queryClient.ensureQueryData(workersQueryOptions),
@@ -73,12 +74,19 @@ function WorkerProfilePage() {
           {place && <p className="text-base text-muted-foreground flex items-center gap-1 mt-2"><MapPin className="w-5 h-5 text-primary" />{place}</p>}
         </div>
 
+
+        {worker.about && <section><h2 className="font-bold text-lg mb-1">About Me</h2><p className="text-base leading-relaxed whitespace-pre-line">{worker.about}</p></section>}
+        {otherSkills.length > 0 && <section><h2 className="font-bold text-lg mb-1">Skills</h2><ul className="list-disc pl-5 text-base space-y-0.5">{otherSkills.map((s) => <li key={s}>{s}</li>)}</ul></section>}
+        {worker.experience && <section><h2 className="font-bold text-lg mb-1">Experience</h2><p className="text-base">{worker.experience}</p></section>}
+
+        <ShowcaseGallery workerId={worker.id} />
+
         <section className="bg-card border border-border rounded-xl p-4">
-          <h2 className="font-bold mb-3">Contact worker</h2>
+          <h2 className="font-bold text-lg mb-3">Contact / Hire {worker.full_name.split(" ")[0]}</h2>
           {!ready ? null : !user ? (
             <>
-              <Link to="/auth" search={{ mode: "signin" }} className="block text-center w-full py-4 bg-primary text-primary-foreground rounded-xl font-bold text-lg">Sign in to Call or WhatsApp</Link>
-              <p className="text-sm text-muted-foreground mt-2">Free. Signing in helps protect workers from spam.</p>
+              <Link to="/auth" search={{ mode: "signin" }} className="block text-center w-full py-4 bg-primary text-primary-foreground rounded-xl font-bold text-lg">Sign in to contact (free)</Link>
+              <p className="text-sm text-muted-foreground mt-2">Looking is free. Sign in only to call or WhatsApp, which helps protect workers from spam.</p>
             </>
           ) : contact.isLoading ? <p className="text-muted-foreground">Loading…</p> : contact.data ? (
             <>
@@ -90,10 +98,6 @@ function WorkerProfilePage() {
             </>
           ) : <p className="text-muted-foreground">This worker hasn't added a phone number yet.</p>}
         </section>
-
-        {worker.about && <section><h2 className="font-bold text-lg mb-1">About</h2><p className="text-base leading-relaxed whitespace-pre-line">{worker.about}</p></section>}
-        {otherSkills.length > 0 && <section><h2 className="font-bold text-lg mb-1">Skills</h2><ul className="list-disc pl-5 text-base space-y-0.5">{otherSkills.map((s) => <li key={s}>{s}</li>)}</ul></section>}
-        {worker.experience && <section><h2 className="font-bold text-lg mb-1">Experience</h2><p className="text-base">{worker.experience}</p></section>}
 
         <p className="text-xs text-muted-foreground">Stay safe: never pay money upfront. Meet in a safe place.</p>
       </main>
