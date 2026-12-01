@@ -23,6 +23,7 @@ export type Database = {
           status: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -66,6 +67,7 @@ export type Database = {
           title: string
           town: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -108,6 +110,7 @@ export type Database = {
           experience: string
           full_name: string
           id: string
+          is_public: boolean
           location: string
           phone: string
           province: string
@@ -115,6 +118,7 @@ export type Database = {
           town: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           about?: string
           created_at?: string
@@ -122,6 +126,7 @@ export type Database = {
           experience?: string
           full_name: string
           id: string
+          is_public?: boolean
           location: string
           phone: string
           province?: string
@@ -136,6 +141,7 @@ export type Database = {
           experience?: string
           full_name?: string
           id?: string
+          is_public?: boolean
           location?: string
           phone?: string
           province?: string
@@ -151,6 +157,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -168,14 +175,17 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          is_public: boolean
           media_type: string
           media_url: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
           id?: string
+          is_public?: boolean
           media_type?: string
           media_url?: string
           worker_id?: string
@@ -184,6 +194,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          is_public?: boolean
           media_type?: string
           media_url?: string
           worker_id?: string
@@ -199,6 +210,7 @@ export type Database = {
         Args: { _employer_id: string; _worker_id: string }
         Returns: boolean
       }
+      can_read_showcase_media: { Args: { _path: string }; Returns: boolean }
       get_worker_contact: { Args: { _worker_id: string }; Returns: string }
       has_role: {
         Args: {
@@ -211,8 +223,9 @@ export type Database = {
         Args: { _job_id: string; _user_id: string }
         Returns: boolean
       }
+      is_public_worker: { Args: { _id: string }; Returns: boolean }
       list_workers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           about: string
           created_at: string

@@ -5,14 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { inputCls, useAccount, usePublicJobs, usePublicWorkers, useSession } from "@/lib/zamwork";
 import { matches } from "@/lib/zambia";
+import { splitQuery } from "@/lib/discovery";
+import { Button } from "@/components/ui/button";
 
 type Filters = { search: string; location: string };
 
-/** Lets one box hold "Electrician in Lusaka" when the location box is empty. */
-export function splitQuery(f: Filters): Filters {
-  const m = !f.location.trim() && f.search.match(/^(.*\S)\s+in\s+(\S.*)$/i);
-  return m ? { search: m[1]!, location: m[2]! } : f;
-}
 
 export function RealJobs({ filters: raw }: { filters: Filters }) {
   const filters = splitQuery(raw);
@@ -52,8 +49,9 @@ function ApplyModal({ job, onClose }: { job: { id: string; title: string; employ
   const [state, setState] = useState<"idle" | "busy" | "done" | "error" | "dupe">("idle");
 
   async function apply() {
+    if (!user || account.data?.role !== "worker") return;
     setState("busy");
-    const { error } = await supabase.from("applications").insert({ job_id: job.id, worker_id: user!.id, message: message.trim().slice(0, 1500) });
+    const { error } = await supabase.from("applications").insert({ job_id: job.id, worker_id: user.id, message: message.trim().slice(0, 1500) });
     if (error) setState(error.code === "23505" ? "dupe" : "error");
     else { setState("done"); qc.invalidateQueries({ queryKey: ["my-applications"] }); }
   }
@@ -98,9 +96,11 @@ function ApplyModal({ job, onClose }: { job: { id: string; title: string; employ
 export function RealWorkers({ filters: raw }: { filters: Filters }) {
   const filters = splitQuery(raw);
   const workers = usePublicWorkers();
+  const { user } = useSession();
 
-  if (!workers.data?.length) return null;
-  const list = workers.data.filter((w) => matches(filters.search, w.skills, w.full_name, w.about) && matches(filters.location, w.location, w.town, w.district, w.province));
+  if (workers.isLoading) return <p className="text-muted-foreground mb-6">Loading workers…</p>;
+  if (workers.isError) return <p role="alert" className="text-destructive">Couldn't load workers. <Button variant="link" onClick={() => workers.refetch()}>Try again</Button></p>;
+  const list = (workers.data ?? []).filter((w) => matches(filters.search, w.skills, w.full_name, w.about) && matches(filters.location, w.location, w.town, w.district, w.province));
 
   return (
     <div className="mb-10">
@@ -131,7 +131,7 @@ export function RealWorkers({ filters: raw }: { filters: Filters }) {
         ))}
       </div>
       <p className="text-sm text-muted-foreground mt-3">
-        Want to hire? <Link to="/auth" search={{ role: "employer" }} className="text-primary font-medium">Post a job</Link> and workers can apply with their contact details.
+        Want to hire? <Link to={user ? "/dashboard" : "/auth"} search={user ? {} : { role: "employer" }} className="text-primary font-medium">Post a job</Link> and workers can apply with their contact details.
       </p>
     </div>
   );

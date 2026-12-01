@@ -32,6 +32,7 @@ const profileSchema = z.object({
   skills: z.array(z.string().trim().min(1).max(60)).max(8),
   about: z.string().trim().max(1500),
   experience: z.string().trim().max(60),
+  is_public: z.boolean(),
 }).refine((p) => p.town || p.province, { message: "Please type your town or city" });
 
 function toRow(p: Profile) {
@@ -51,7 +52,8 @@ function Dashboard() {
     navigate({ to: "/auth", replace: true });
   }
 
-  const ready = account.data?.role && account.data?.profile;
+  const profile = account.data?.profile;
+  const role = account.data?.role;
   const [editing, setEditing] = useState(false);
 
   return (
@@ -67,19 +69,20 @@ function Dashboard() {
       </header>
       <main className="max-w-5xl mx-auto px-4 py-8">
         {account.isLoading ? <p className="text-muted-foreground">Loading…</p>
-          : !ready ? <Onboarding userId={user.id} meta={user.user_metadata ?? {}} existingRole={account.data?.role ?? null} existingProfile={account.data?.profile ?? null} />
+          : account.isError ? <p role="alert" className="text-destructive">Couldn't load your account. Please try again.</p>
+          : !profile || !role ? <Onboarding userId={user.id} meta={user.user_metadata ?? {}} existingRole={account.data?.role ?? null} existingProfile={account.data?.profile ?? null} />
           : (
             <>
-              <h1 className="text-2xl sm:text-3xl font-bold mb-6">Welcome, {account.data!.profile!.full_name}</h1>
-              {account.data!.role === "employer" ? (
+              <h1 className="text-2xl sm:text-3xl font-bold mb-6">Welcome, {profile.full_name}</h1>
+              {role === "employer" ? (
                 <>
                   <Link to="/" search={{ view: "workers" }} className="block text-center w-full max-w-md py-4 mb-8 bg-primary text-primary-foreground rounded-xl text-lg font-bold">Find Workers</Link>
-                  <EmployerView userId={user.id} name={account.data!.profile!.full_name} />
-                  {editing ? <ProfileEditor userId={user.id} profile={account.data!.profile!} role="employer" onDone={() => setEditing(false)} /> : <button onClick={() => setEditing(true)} className="mt-8 w-full max-w-md py-3 border border-border rounded-xl font-semibold">Edit my details</button>}
+                  <EmployerView userId={user.id} name={profile.full_name} />
+                  {editing ? <ProfileEditor userId={user.id} profile={profile} role="employer" onDone={() => setEditing(false)} /> : <button onClick={() => setEditing(true)} className="mt-8 w-full max-w-md py-3 border border-border rounded-xl font-semibold">Edit my details</button>}
                 </>
               ) : editing ? (
                 <div className="max-w-md space-y-6">
-                  <ProfileEditor userId={user.id} profile={account.data!.profile!} role="worker" onDone={() => setEditing(false)} />
+                  <ProfileEditor userId={user.id} profile={profile} role="worker" onDone={() => setEditing(false)} />
                   <ShowcaseEditor userId={user.id} />
                 </div>
               ) : (
@@ -105,12 +108,12 @@ function Dashboard() {
   );
 }
 
-type Profile = { full_name: string; phone: string; province: string; district: string; town: string; skills: string[]; about: string; experience: string };
+type Profile = { full_name: string; phone: string; province: string; district: string; town: string; skills: string[]; about: string; experience: string; is_public: boolean };
 type ProfileRow = Partial<Profile> & { full_name: string; phone: string; location: string };
 
 function fromRow(p: ProfileRow | null, meta: Record<string, unknown> = {}): Profile {
   const town = p?.town || (p ? "" : String(meta["town"] ?? "")) || (p && !p.province ? p.location : "");
-  return { full_name: p?.full_name ?? String(meta["full_name"] ?? meta["name"] ?? ""), phone: p?.phone ?? String(meta["phone"] ?? ""), province: p?.province ?? String(meta["province"] ?? ""), district: p?.district ?? String(meta["district"] ?? ""), town, skills: p?.skills ?? (Array.isArray(meta["skills"]) ? (meta["skills"] as string[]) : []), about: p?.about ?? "", experience: p?.experience ?? "" };
+  return { full_name: p?.full_name ?? String(meta["full_name"] ?? meta["name"] ?? ""), phone: p?.phone ?? String(meta["phone"] ?? ""), province: p?.province ?? String(meta["province"] ?? ""), district: p?.district ?? String(meta["district"] ?? ""), town, skills: p?.skills ?? (Array.isArray(meta["skills"]) ? (meta["skills"] as string[]) : []), about: p?.about ?? "", experience: p?.experience ?? "", is_public: p?.is_public ?? true };
 }
 
 const labelCls = "block text-base font-semibold mb-1";
@@ -131,16 +134,16 @@ function Onboarding({ userId, meta, existingRole, existingProfile }: { userId: s
     if (!parsed.success) { setError((parsed.error.issues[0]?.message ?? "Please check your details")); return; }
     setBusy(true);
     const { error: pErr } = await supabase.from("profiles").upsert({ id: userId, ...toRow(parsed.data), updated_at: new Date().toISOString() });
+    if (pErr) { setBusy(false); setError("Couldn't save your details. Please try again."); return; }
     const { error: rErr } = existingRole ? { error: null } : await supabase.rpc("set_my_role", { _role: role });
     setBusy(false);
     if (pErr || rErr) { setError("Couldn't save your details. Please try again."); return; }
     localStorage.removeItem("zamwork_pending_role");
     qc.invalidateQueries({ queryKey: ["account", userId] });
+    qc.invalidateQueries({ queryKey: ["workers"] });
   }
 
-  // Details given at sign-up are saved automatically on first visit.
-  const complete = !!metaRole && profileSchema.safeParse(form).success;
-  useEffect(() => { if (complete) save(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  // Publish only after the worker reviews and saves their details.
 
   return (
     <div className="max-w-md mx-auto bg-card border border-border rounded-2xl p-5">
@@ -161,6 +164,7 @@ function Onboarding({ userId, meta, existingRole, existingProfile }: { userId: s
         {role === "worker" && <label className="block"><span className={labelCls}>What do you do?</span><input className={inputCls} list="onb-prof" placeholder="e.g. Electrician" value={form.skills[0] ?? ""} onChange={(e) => setForm({ ...form, skills: [e.target.value, ...form.skills.slice(1)] })} /><datalist id="onb-prof">{PROFESSIONS.map((p) => <option key={p} value={p} />)}</datalist></label>}
         <label className="block"><span className={labelCls}>Town / City</span><input className={inputCls} list="onb-town" placeholder="e.g. Lusaka" value={form.town} onChange={(e) => setForm({ ...form, ...resolvePlace(e.target.value, "") })} /><datalist id="onb-town">{ALL_PLACES.map((p) => <option key={p.province + p.town} value={p.town}>{p.province}</option>)}</datalist></label>
         {role === "worker" && <label className="block"><span className={labelCls}>About you / experience <span className="font-normal text-muted-foreground">(optional)</span></span><textarea className={inputCls} rows={3} maxLength={1500} placeholder="e.g. I do house wiring and repairs. 5 years experience." value={form.about} onChange={(e) => setForm({ ...form, about: e.target.value })} /></label>}
+        {role === "worker" && <label className="flex gap-3 items-start py-3 text-sm"><input type="checkbox" className="mt-1" checked={form.is_public} onChange={(e) => setForm({ ...form, is_public: e.target.checked })} /><span>Show my name, profession, location, about, skills and experience publicly. Phone number is shared only with signed-in people.</span></label>}
         {error && <p className="text-sm text-destructive">{error}</p>}
         <button onClick={save} disabled={busy} className="w-full py-4 bg-primary text-primary-foreground rounded-xl text-lg font-bold disabled:opacity-60">{busy ? "Saving…" : "Save Profile"}</button>
       </div>
@@ -194,7 +198,7 @@ function ProfileEditor({ userId, profile, role, onDone }: { userId: string; prof
         <div><span className={labelCls}>My Skills</span><p className="text-sm text-muted-foreground mb-1">The first one is shown as your profession. Add skills and services too.</p><SkillsInput value={form.skills} onChange={(skills) => setForm({ ...form, skills })} /></div>
         <label className="block"><span className={labelCls}>My Experience</span><input className={inputCls} maxLength={60} placeholder="e.g. 5 years" value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} /></label>
         <label className="block"><span className={labelCls}>About Me</span><textarea className={inputCls} rows={4} maxLength={1500} value={form.about} onChange={(e) => setForm({ ...form, about: e.target.value })} /></label>
-        <p className="text-sm text-muted-foreground">Signed-in visitors can call or WhatsApp you from your profile.</p>
+        <label className="flex gap-3 items-start py-3 text-sm"><input type="checkbox" className="mt-1" checked={form.is_public} onChange={(e) => setForm({ ...form, is_public: e.target.checked })} /><span>Show my name, profession, location, about, skills and experience publicly. Phone number is shared only with signed-in people.</span></label>
       </>}
       {msg && <p className="text-sm text-destructive">{msg}</p>}
       <div className="flex gap-3">
@@ -339,7 +343,7 @@ function EmployerView({ userId, name }: { userId: string; name: string }) {
               <p className="text-sm font-medium mt-3 mb-2">{j.applications.length} {j.applications.length === 1 ? "applicant" : "applicants"}</p>
               <div className="space-y-2">
                 {j.applications.map((a) => {
-                  const p = jobs.data!.profiles[a.worker_id];
+                  const p = jobs.data?.profiles[a.worker_id];
                   return (
                     <div key={a.id} className="border border-border rounded-lg p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">

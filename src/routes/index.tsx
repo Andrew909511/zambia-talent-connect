@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ZamworkHome } from "@/components/ZamworkHome";
 import { Button } from "@/components/ui/button";
 import brandSymbol from "@/assets/zamwork_symbol.png.asset.json";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { RealJobs, RealWorkers } from "@/components/RealListings";
 import { ALL_PLACES, PROFESSIONS, PROVINCE_NAMES, matches, norm } from "@/lib/zambia";
@@ -121,7 +121,8 @@ function Modal({ onClose, children }: { onClose: () => void; children: React.Rea
 
 function Index() {
   const initialView = Route.useSearch().view ?? "home";
-  const [currentView, setCurrentView] = useState<string>(initialView);
+  const currentView = initialView;
+  const navigate = useNavigate();
   const { user } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("");
@@ -130,7 +131,11 @@ function Index() {
   const [openJob, setOpenJob] = useState<Job | null>(null);
   const [openWorker, setOpenWorker] = useState<Worker | null>(null);
   
-  const go = (view: string) => { setCurrentView(view); setMobileMenuOpen(false); window.scrollTo({ top: 0 }); };
+  const go = (view: string) => {
+    if (view !== "home" && view !== "jobs" && view !== "workers") return;
+    navigate({ to: "/", search: { view } });
+    setMobileMenuOpen(false); window.scrollTo({ top: 0 });
+  };
 
   const filteredJobs = jobs.filter((job) => {
     return matches(searchQuery, job.title, job.employer, job.category, job.description) && matches(selectedLocation, job.location, placeOf(job.location));

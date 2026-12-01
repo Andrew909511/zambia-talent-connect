@@ -26,11 +26,14 @@ export function useAccount(userId: string | undefined) {
     queryKey: ["account", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const [{ data: roles }, { data: profile }] = await Promise.all([
-        supabase.from("user_roles").select("role").eq("user_id", userId!),
-        supabase.from("profiles").select("*").eq("id", userId!).maybeSingle(),
+      if (!userId) throw new Error("Sign in to load your account.");
+      const [rolesResult, profileResult] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", userId),
+        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
       ]);
-      return { role: (roles?.[0]?.role ?? null) as Role | null, profile };
+      if (rolesResult.error) throw rolesResult.error;
+      if (profileResult.error) throw profileResult.error;
+      return { role: (rolesResult.data?.[0]?.role ?? null) as Role | null, profile: profileResult.data };
     },
   });
 }

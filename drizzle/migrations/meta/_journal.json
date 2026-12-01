@@ -36,6 +36,13 @@
       "when": 1796046152629,
       "tag": "0004_showcase_media_read",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796144459568,
+      "tag": "0005_public_discovery_privacy",
+      "breakpoints": true
     }
   ]
 }

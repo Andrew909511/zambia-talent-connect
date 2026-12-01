@@ -1,0 +1,22 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { splitQuery, validateWork } from "./discovery";
+
+test("Electrician in Lusaka separates profession and town", () => {
+  assert.deepEqual(splitQuery({ search: "Electrician in Lusaka", location: "" }), { search: "Electrician", location: "Lusaka" });
+});
+test("Explicit town is preserved", () => {
+  assert.deepEqual(splitQuery({ search: "Electrician", location: "Kitwe" }), { search: "Electrician", location: "Kitwe" });
+});
+test("A text-based experience record requires no photograph", () => {
+  assert.equal(validateWork("Managed reception and customer bookings.", null), "");
+});
+test("An empty description cannot be published", () => {
+  assert.equal(validateWork(" ", null), "Please say what you did.");
+});
+test("Files are limited to 20 MB", () => {
+  assert.equal(validateWork("Water tank installation", { size: 20 * 1024 * 1024 + 1, type: "image/jpeg" }), "File is too big (max 20 MB).");
+});
+test("Short videos are accepted", () => {
+  assert.equal(validateWork("Bathroom plumbing installation", { size: 1024, type: "video/mp4" }), "");
+});
