@@ -94,7 +94,7 @@ function WorkerProfilePage() {
           <h2 className="font-bold text-lg mb-3">Contact / Hire {worker.full_name.split(" ")[0]}</h2>
           {!ready ? null : !user ? (
             <>
-              <Button asChild className="w-full h-14 text-lg font-bold"><Link to="/auth" search={{ mode: "signin" }}>Sign in to contact (free)</Link></Button>
+              <Button asChild className="w-full h-14 text-lg font-bold"><Link to="/auth" search={{ mode: "signin", workerId }}>Sign in to contact (free)</Link></Button>
             </>
           ) : contact.isError ? <p role="alert" className="text-destructive">Couldn't load contact details. <Button variant="link" onClick={() => contact.refetch()}>Try again</Button></p> : contact.isLoading ? <p className="text-muted-foreground">Loading…</p> : contact.data ? (
             <>

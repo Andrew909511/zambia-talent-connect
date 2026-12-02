@@ -11,3 +11,11 @@
 - [ ] Confirm a fresh Pages production build and deployment in GitHub Actions (requires a remote workflow run).- [x] Prepare Google Search Console for the GitHub Pages address (canonical, sitemap, robots).
 - [ ] Verify ownership in Search Console and submit sitemap (needs the owner's Google account).
 - [x] Simplify home, sign-up, worker dashboard, worker search and profiles (Call/WhatsApp).
+
+## Public discovery and work showcase
+- [x] Open worker/job discovery and profile viewing without sign-in; keep account actions protected.
+- [x] Add photo/video/text work examples with worker-controlled public visibility.
+- [x] Keep private contact/account information out of public queries.
+- [ ] Verify mobile visitor search, distinct profiles and contact sign-in requirement.
+- [ ] Verify worker onboarding, upload, public read-back, privacy controls and returning-user account recovery.
+- [ ] Run focused search/privacy tests and existing Pages tests; check preview compilation.

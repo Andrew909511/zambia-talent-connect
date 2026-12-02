@@ -15,3 +15,6 @@
 - Gate GitHub Pages SPA-shell output and disabled Nitro behind GITHUB_PAGES_BUILD so static hosting works without changing Lovable's server deployment; derive router basepath from Vite's BASE_URL for subpath navigation.
 - Use standard configure-pages/upload-pages-artifact/deploy-pages actions with automatic Pages enablement disabled; enable Pages manually, derive Vite's base from Pages metadata, and stage only TanStack's dist/client static output at dist before validation/upload so Pages has dist/index.html without changing Lovable deployment or requiring site-creation privileges.
 - Derive canonical/og:url from SITE_URL in src/lib/zamwork.ts (chosen by Vite BASE_URL) so GitHub Pages and Lovable builds each self-reference their own address.
+- Keep public worker discovery behind an explicit public-field RPC and public visibility flag; owner account reads stay separate so private profiles remain manageable.
+- Store showcase files in a private bucket with record-aware read policies and signed URLs; visibility follows both the work example and its worker profile.
+- Isolate showcase query caches by viewer identity so private owner records cannot appear after session changes.

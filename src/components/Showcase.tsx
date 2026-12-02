@@ -110,8 +110,13 @@ export function ShowcaseEditor({ userId }: { userId: string }) {
   async function updateVisibility(item: ShowcaseItem, visible: boolean) {
     if (busy) return;
     setBusy(true); setMsg("");
+    const previous = qc.getQueriesData<ShowcaseItem[]>({ queryKey: ["showcase", userId] });
+    qc.setQueriesData<ShowcaseItem[]>({ queryKey: ["showcase", userId] }, (items) => items?.map((entry) => entry.id === item.id ? { ...entry, is_public: visible } : entry));
     const { error } = await supabase.from("work_showcase").update({ is_public: visible }).eq("id", item.id).eq("worker_id", userId);
-    if (error) setMsg("Couldn't change visibility. Please try again.");
+    if (error) {
+      for (const [key, data] of previous) qc.setQueryData(key, data);
+      setMsg("Couldn't change visibility. Please try again.");
+    }
     else await refresh();
     setBusy(false);
   }

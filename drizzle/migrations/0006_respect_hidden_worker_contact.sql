@@ -1,0 +1,1 @@
+CREATE OR REPLACE FUNCTION public.get_worker_contact(_worker_id uuid) RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO public AS $$ SELECT p.phone FROM public.profiles p WHERE p.id = _worker_id AND public.has_role(p.id, 'worker'::public.app_role) AND auth.uid() IS NOT NULL AND (p.is_public OR p.id = auth.uid()) $$;

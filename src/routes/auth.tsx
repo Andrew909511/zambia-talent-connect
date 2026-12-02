@@ -9,6 +9,7 @@ import { inputCls, SITE_URL, type Role } from "@/lib/zamwork";
 const searchSchema = z.object({
   mode: z.enum(["signin", "signup"]).optional(),
   role: z.enum(["worker", "employer"]).optional(),
+  workerId: z.string().uuid().optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -44,14 +45,21 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (search.workerId) sessionStorage.setItem("zamwork_contact_worker", search.workerId);
+    const target = z.string().uuid().safeParse(search.workerId ?? sessionStorage.getItem("zamwork_contact_worker"));
+    const afterSignIn = () => {
+      sessionStorage.removeItem("zamwork_contact_worker");
+      if (target.success) navigate({ to: "/worker/$workerId", params: { workerId: target.data }, replace: true });
+      else navigate({ to: "/dashboard", replace: true });
+    };
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard", replace: true });
+      if (data.session) afterSignIn();
     });
     const { data } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s) navigate({ to: "/dashboard", replace: true });
+      if (s) afterSignIn();
     });
     return () => data.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, search.workerId]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
 

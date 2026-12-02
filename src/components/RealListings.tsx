@@ -73,7 +73,7 @@ function ApplyModal({ job, onClose }: { job: { id: string; title: string; employ
         {job.requirements && <><h3 className="font-semibold mb-1">Requirements</h3><p className="text-sm text-muted-foreground mb-4 whitespace-pre-line">{job.requirements}</p></>}
         <p className="text-xs text-muted-foreground mb-4">Safety reminder: never pay money to get a job. Verify employers before sharing sensitive information.</p>
         {!user ? (
-          <Link to="/auth" search={{ role: "worker" }} className="block text-center w-full py-3 bg-primary text-primary-foreground rounded font-medium">Sign in to apply (free)</Link>
+          <Link to="/auth" search={{ role: "worker", mode: "signin" }} className="block text-center w-full py-3 bg-primary text-primary-foreground rounded font-medium">Sign in to apply (free)</Link>
         ) : account.isLoading ? null : !role ? (
           <Link to="/dashboard" className="block text-center w-full py-3 bg-primary text-primary-foreground rounded font-medium">Finish setting up your account</Link>
         ) : role === "employer" ? (
