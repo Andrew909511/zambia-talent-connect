@@ -5,11 +5,13 @@ import { Briefcase, Hammer, Building2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { inputCls, SITE_URL, type Role } from "@/lib/zamwork";
+import { accountActionTarget } from "@/lib/discovery";
 
 const searchSchema = z.object({
   mode: z.enum(["signin", "signup"]).optional(),
   role: z.enum(["worker", "employer"]).optional(),
   workerId: z.string().uuid().optional(),
+  jobId: z.string().uuid().optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -45,11 +47,19 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (search.workerId) sessionStorage.setItem("zamwork_contact_worker", search.workerId);
-    const target = z.string().uuid().safeParse(search.workerId ?? sessionStorage.getItem("zamwork_contact_worker"));
+    if (search.workerId) {
+      sessionStorage.setItem("zamwork_contact_worker", search.workerId);
+      sessionStorage.removeItem("zamwork_apply_job");
+    } else if (search.jobId) {
+      sessionStorage.setItem("zamwork_apply_job", search.jobId);
+      sessionStorage.removeItem("zamwork_contact_worker");
+    }
+    const target = accountActionTarget(search.workerId ?? sessionStorage.getItem("zamwork_contact_worker"), search.jobId ?? sessionStorage.getItem("zamwork_apply_job"));
     const afterSignIn = () => {
       sessionStorage.removeItem("zamwork_contact_worker");
-      if (target.success) navigate({ to: "/worker/$workerId", params: { workerId: target.data }, replace: true });
+      sessionStorage.removeItem("zamwork_apply_job");
+      if (target?.kind === "worker") navigate({ to: "/worker/$workerId", params: { workerId: target.id }, replace: true });
+      else if (target?.kind === "job") navigate({ to: "/", search: { view: "jobs", jobId: target.id }, replace: true });
       else navigate({ to: "/dashboard", replace: true });
     };
     supabase.auth.getSession().then(({ data }) => {
@@ -59,7 +69,7 @@ function AuthPage() {
       if (s) afterSignIn();
     });
     return () => data.subscription.unsubscribe();
-  }, [navigate, search.workerId]);
+  }, [navigate, search.workerId, search.jobId]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
 

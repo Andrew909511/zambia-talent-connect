@@ -1,4 +1,14 @@
+import { z } from "zod";
+
 export type DiscoveryFilters = { search: string; location: string };
+
+/** Only database UUIDs can be restored as account-action destinations. */
+export function accountActionTarget(workerId: unknown, jobId: unknown): { kind: "worker" | "job"; id: string } | null {
+  const worker = z.string().uuid().safeParse(workerId);
+  if (worker.success) return { kind: "worker", id: worker.data };
+  const job = z.string().uuid().safeParse(jobId);
+  return job.success ? { kind: "job", id: job.data } : null;
+}
 
 /** A location supplied separately takes precedence over "profession in town". */
 export function splitQuery(filters: DiscoveryFilters): DiscoveryFilters {

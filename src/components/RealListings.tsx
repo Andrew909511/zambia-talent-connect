@@ -11,14 +11,16 @@ import { Button } from "@/components/ui/button";
 type Filters = { search: string; location: string };
 
 
-export function RealJobs({ filters: raw }: { filters: Filters }) {
+export function RealJobs({ filters: raw, jobId }: { filters: Filters; jobId?: string }) {
   const filters = splitQuery(raw);
   const jobs = usePublicJobs();
-  const [open, setOpen] = useState<NonNullable<typeof jobs.data>[number] | null>(null);
+  const [openId, setOpenId] = useState<string | null>(jobId ?? null);
+  const open = jobs.data?.find((job) => job.id === openId);
   const list = (jobs.data ?? []).filter((j) =>
     matches(filters.search, j.title, j.employer_name, j.category, j.description, j.requirements) &&
     matches(filters.location, j.location, j.town, j.district, j.province));
   if (jobs.isLoading) return <p className="text-muted-foreground mb-6">Loading jobs…</p>;
+  if (jobs.isError) return <p role="alert" className="text-destructive">Couldn't load jobs. <Button variant="link" onClick={() => jobs.refetch()}>Try again</Button></p>;
   if (!jobs.data?.length) return null;
   return (
     <div className="mb-10">
@@ -26,17 +28,17 @@ export function RealJobs({ filters: raw }: { filters: Filters }) {
       {list.length === 0 ? <p className="text-muted-foreground">No posted jobs match your search.</p> : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {list.map((j) => (
-            <button key={j.id} onClick={() => setOpen(j)} className="bg-card border border-border rounded-xl p-4 flex flex-col text-left hover:border-primary active:bg-muted">
+            <Button variant="outline" key={j.id} onClick={() => setOpenId(j.id)} className="h-auto whitespace-normal bg-card border border-border rounded-xl p-4 flex flex-col items-stretch text-left hover:border-primary active:bg-muted">
               <h3 className="text-lg font-bold">{j.title}</h3>
               <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1"><MapPin className="w-4 h-4" />{j.location}</p>
               <p className="text-sm text-muted-foreground mt-1">Posted by: {j.employer_name}</p>
               {j.salary && <p className="text-sm font-semibold text-primary mt-1">K{j.salary}</p>}
               <span className="mt-3 block text-center w-full py-3 bg-primary text-primary-foreground rounded-lg font-semibold">View Job</span>
-            </button>
+            </Button>
           ))}
         </div>
       )}
-      {open && <ApplyModal job={open} onClose={() => setOpen(null)} />}
+      {open && <ApplyModal key={open.id} job={open} onClose={() => setOpenId(null)} />}
     </div>
   );
 }
@@ -59,8 +61,8 @@ function ApplyModal({ job, onClose }: { job: { id: string; title: string; employ
   const role = account.data?.role;
   return (
     <div className="fixed inset-0 z-[60] bg-foreground/50 flex items-end sm:items-center justify-center" onClick={onClose}>
-      <div className="bg-card w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 relative" onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 p-2 rounded hover:bg-muted"><X className="w-5 h-5" /></button>
+      <div role="dialog" aria-modal="true" aria-label={job.title} className="bg-card w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 relative" onClick={(e) => e.stopPropagation()}>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="absolute top-3 right-3"><X className="w-5 h-5" /></Button>
         <h2 className="text-xl font-bold pr-8">{job.title}</h2>
         <p className="text-muted-foreground mb-3">{job.employer_name}</p>
         <div className="flex flex-wrap gap-3 text-sm mb-4">
@@ -73,7 +75,7 @@ function ApplyModal({ job, onClose }: { job: { id: string; title: string; employ
         {job.requirements && <><h3 className="font-semibold mb-1">Requirements</h3><p className="text-sm text-muted-foreground mb-4 whitespace-pre-line">{job.requirements}</p></>}
         <p className="text-xs text-muted-foreground mb-4">Safety reminder: never pay money to get a job. Verify employers before sharing sensitive information.</p>
         {!user ? (
-          <Link to="/auth" search={{ role: "worker", mode: "signin" }} className="block text-center w-full py-3 bg-primary text-primary-foreground rounded font-medium">Sign in to apply (free)</Link>
+          <Button asChild className="w-full h-12"><Link to="/auth" search={{ role: "worker", mode: "signin", jobId: job.id }}>Sign in to apply (free)</Link></Button>
         ) : account.isLoading ? null : !role ? (
           <Link to="/dashboard" className="block text-center w-full py-3 bg-primary text-primary-foreground rounded font-medium">Finish setting up your account</Link>
         ) : role === "employer" ? (
@@ -84,7 +86,7 @@ function ApplyModal({ job, onClose }: { job: { id: string; title: string; employ
           <>
             <textarea className={inputCls} rows={3} maxLength={1500} placeholder="Short message to the employer (your experience, availability…)" value={message} onChange={(e) => setMessage(e.target.value)} />
             {state === "error" && <p className="text-sm text-destructive mt-2">Couldn't send your application. Please try again.</p>}
-            <button onClick={apply} disabled={state === "busy"} className="mt-3 w-full py-3 bg-primary text-primary-foreground rounded font-medium disabled:opacity-60">{state === "busy" ? "Sending…" : "Apply now (free)"}</button>
+            <Button onClick={apply} disabled={state === "busy"} className="mt-3 w-full h-12">{state === "busy" ? "Sending…" : "Apply now (free)"}</Button>
             <p className="text-xs text-muted-foreground mt-2">The employer will see your name, phone number and location.</p>
           </>
         )}

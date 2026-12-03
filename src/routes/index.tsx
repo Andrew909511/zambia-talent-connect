@@ -81,7 +81,7 @@ const categories = [
 ];
 
 export const Route = createFileRoute("/")({
-  validateSearch: z.object({ view: z.enum(["home", "jobs", "workers"]).optional() }),
+  validateSearch: z.object({ view: z.enum(["home", "jobs", "workers"]).optional(), jobId: z.string().uuid().optional() }),
   head: () => ({
     meta: [
       { title: "Zamwork — Find Jobs, Skilled Workers and Services in Zambia" },
@@ -120,7 +120,8 @@ function Modal({ onClose, children }: { onClose: () => void; children: React.Rea
 }
 
 function Index() {
-  const initialView = Route.useSearch().view ?? "home";
+  const { view, jobId } = Route.useSearch();
+  const initialView = view ?? "home";
   const currentView = initialView;
   const navigate = useNavigate();
   const { user } = useSession();
@@ -221,7 +222,7 @@ function Index() {
               <div><label className="block text-sm font-medium mb-2">Location</label><input type="text" list="zm-places" placeholder="Town, district or province" value={selectedLocation} onChange={(e) => setSelectedLocation(e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-base focus:outline-none focus:ring-2 focus:ring-primary" /><PlacesList /></div>
             </div>
             <div className="mb-6"><SafetyNotice /></div>
-            <RealJobs filters={{ search: searchQuery, location: selectedLocation }} />
+            <RealJobs filters={{ search: searchQuery, location: selectedLocation }} {...(jobId ? { jobId } : {})} />
             <h2 className="text-xl font-bold mb-2">Example listings</h2>
             <div className="mb-4 text-sm text-muted-foreground">Found {filteredJobs.length} {filteredJobs.length === 1 ? "job" : "jobs"}</div>
             {filteredJobs.length === 0 ? (
