@@ -17,8 +17,8 @@
 - [x] Open worker/job discovery and profile viewing without sign-in; keep account actions protected.
 - [x] Add photo/video/text work examples with worker-controlled public visibility.
 - [x] Keep private contact/account information out of public queries.
-- [ ] Verify mobile visitor search, distinct profiles and contact sign-in requirement.
-- [ ] Verify worker onboarding, upload, public read-back, privacy controls and returning-user account recovery.
-- [ ] Run focused search/privacy tests and existing Pages tests; check preview compilation.
-- [ ] Verify mobile job posting, public viewing, sign-in-to-apply, application read-back and employer response.
-- [ ] Remove temporary test jobs, profiles, work examples and uploaded files without touching real users' data.
+- [x] Verify mobile visitor search, distinct profiles and contact sign-in requirement.
+- [x] Verify worker onboarding, upload, public read-back, privacy controls and returning-user account recovery.
+- [x] Run focused search/privacy tests and existing Pages tests; check preview compilation.
+- [x] Verify mobile job posting, public viewing, sign-in-to-apply, application read-back and employer response.
+- [x] Remove temporary test jobs, profiles, work examples and uploaded files without touching real users' data.
