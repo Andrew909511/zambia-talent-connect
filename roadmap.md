@@ -1,4 +1,9 @@
 # Zamwork refresh
+## Published homepage recovery
+- [x] Diagnose published homepage 404: logs show invisible word-joiner paths; the correct root returns 200.
+- [x] Verify targeted homepage redirect, direct navigation and refresh without changing existing routes or data; focused tests pass and production build succeeds.
+- [ ] Rebuild, republish and verify the published homepage and repaired copied link.
+
 - [x] Apply Facebook-inspired identity and welcoming home page.
 - [x] Preserve search and registration entry points.
 - [x] Verify desktop and mobile appearance and navigation.

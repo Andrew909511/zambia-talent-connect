@@ -19,3 +19,4 @@
 - Store showcase files in a private bucket with record-aware read policies and signed URLs; visibility follows both the work example and its worker profile.
 - Isolate showcase query caches by viewer identity so private owner records cannot appear after session changes.
 - Preserve validated worker/job IDs through sign-in and return to the selected public item so account actions do not lose discovery context.
+- Repair invisible-formatting-only homepage paths in request middleware; leave real routes, missing pages, and non-read requests unchanged to avoid masking routing errors.
