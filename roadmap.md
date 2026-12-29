@@ -2,7 +2,7 @@
 ## Published homepage recovery
 - [x] Diagnose published homepage 404: logs show invisible word-joiner paths; the correct root returns 200.
 - [x] Verify targeted homepage redirect, direct navigation and refresh without changing existing routes or data; focused tests pass and production build succeeds.
-- [ ] Rebuild, republish and verify the published homepage and repaired copied link.
+- [x] Rebuild, republish and verify the published homepage and repaired copied link; live homepage and sign-in refresh pass, genuine missing pages remain 404, and mobile worker-profile refresh passes.
 
 - [x] Apply Facebook-inspired identity and welcoming home page.
 - [x] Preserve search and registration entry points.
