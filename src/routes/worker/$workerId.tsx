@@ -37,12 +37,12 @@ function whatsappNumber(phone: string) {
 function WorkerProfilePage() {
   const { workerId } = Route.useParams();
   const { data: workers } = useSuspenseQuery(workersQueryOptions);
-  const { user, ready } = useSession();
+  const { user } = useSession();
   const ownAccount = useAccount(user?.id === workerId ? user.id : undefined);
   const worker = workers.find((w) => w.id === workerId) ?? (ownAccount.data?.role === "worker" ? ownAccount.data.profile : null);
   const contact = useQuery({
     queryKey: ["worker-contact", workerId, user?.id],
-    enabled: !!user && !!worker,
+    enabled: !!worker,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_worker_contact", { _worker_id: workerId });
       if (error) throw error;
@@ -92,11 +92,7 @@ function WorkerProfilePage() {
 
         <section className="border-t border-border pt-5">
           <h2 className="font-bold text-lg mb-3">Contact / Hire {worker.full_name.split(" ")[0]}</h2>
-          {!ready ? null : !user ? (
-            <>
-              <Button asChild className="w-full h-14 text-lg font-bold"><Link to="/auth" search={{ mode: "signin", workerId }}>Sign in to contact (free)</Link></Button>
-            </>
-          ) : contact.isError ? <p role="alert" className="text-destructive">Couldn't load contact details. <Button variant="link" onClick={() => contact.refetch()}>Try again</Button></p> : contact.isLoading ? <p className="text-muted-foreground">Loading…</p> : contact.data ? (
+          {contact.isError ? <p role="alert" className="text-destructive">Couldn't load contact details. <Button variant="link" onClick={() => contact.refetch()}>Try again</Button></p> : contact.isLoading ? <p className="text-muted-foreground">Loading…</p> : contact.data ? (
             <>
               <div className="flex gap-3">
                 <Button asChild className={`h-14 ${btn}`}><a href={`tel:${contact.data}`}><Phone className="w-5 h-5" />Call</a></Button>

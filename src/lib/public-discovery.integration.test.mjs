@@ -28,11 +28,23 @@ test('Public worker data excludes phone and private account fields', async () =>
   for (const row of rows) assert.ok(Object.keys(row).every((field) => allowed.has(field)), 'Only public profile fields may be returned');
 });
 
-test('Contact information requires a signed-in account', async () => {
-  const [worker] = await workers();
-  const res = await call('rpc/get_worker_contact', { _worker_id: worker.id });
-  if (res.ok) assert.equal(await res.json(), null, 'Anonymous callers must never receive a phone number');
-  else assert.ok([401, 403].includes(res.status));
+test('Signed-out visitors can read a public worker’s provided phone number', async () => {
+  const rows = await workers();
+  let foundPhone = false;
+  for (const worker of rows) {
+    const res = await call('rpc/get_worker_contact', { _worker_id: worker.id });
+    assert.equal(res.status, 200, 'Public worker contact must not require sign-in');
+    const phone = await res.json();
+    assert.ok(phone === null || typeof phone === 'string');
+    if (phone) foundPhone = true;
+  }
+  assert.ok(foundPhone, 'Existing public workers with provided phone numbers must be contactable');
+});
+
+test('Signed-out visitors cannot read contact details for non-public workers', async () => {
+  const res = await call('rpc/get_worker_contact', { _worker_id: '00000000-0000-4000-8000-000000000000' });
+  assert.equal(res.status, 200);
+  assert.equal(await res.json(), null, 'A worker outside public discovery must not expose a phone number');
 });
 
 test('Anonymous visitors cannot add work to someone else’s profile', async () => {

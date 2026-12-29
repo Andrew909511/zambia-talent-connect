@@ -50,6 +50,13 @@
       "when": 1796170141673,
       "tag": "0006_respect_hidden_worker_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798586789824,
+      "tag": "0007_restore_public_worker_contact",
+      "breakpoints": true
     }
   ]
 }

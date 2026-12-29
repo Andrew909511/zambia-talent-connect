@@ -1,4 +1,7 @@
 # Zamwork refresh
+## Restore immediate public worker contact
+- [x] Remove profile and contact-lookup sign-in restrictions while preserving private profiles and all existing data; six access tests pass and production build succeeds.
+- [ ] Test signed-out contact visibility, profile refresh, showcases and safety warning, then republish and verify.
 ## Published homepage recovery
 - [x] Diagnose published homepage 404: logs show invisible word-joiner paths; the correct root returns 200.
 - [x] Verify targeted homepage redirect, direct navigation and refresh without changing existing routes or data; focused tests pass and production build succeeds.
@@ -21,8 +24,8 @@
 ## Public discovery and work showcase
 - [x] Open worker/job discovery and profile viewing without sign-in; keep account actions protected.
 - [x] Add photo/video/text work examples with worker-controlled public visibility.
-- [x] Keep private contact/account information out of public queries.
-- [x] Verify mobile visitor search, distinct profiles and contact sign-in requirement.
+- [x] Keep private profile/account information out of public discovery; public workers' provided phone numbers are available through the contact lookup.
+- [x] Verify mobile visitor search and distinct profiles.
 - [x] Verify worker onboarding, upload, public read-back, privacy controls and returning-user account recovery.
 - [x] Run focused search/privacy tests and existing Pages tests; check preview compilation.
 - [x] Verify mobile job posting, public viewing, sign-in-to-apply, application read-back and employer response.
